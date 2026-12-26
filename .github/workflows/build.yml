@@ -1,0 +1,31 @@
+name: Build APK
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+      - name: Prepare project
+        run: |
+          flutter create --project-name basa_vara --org com.example scaffold
+          cp pubspec.yaml scaffold/pubspec.yaml
+          cp lib/main.dart scaffold/lib/main.dart
+          cp android/app/src/main/AndroidManifest.xml scaffold/android/app/src/main/AndroidManifest.xml
+      - run: flutter pub get
+        working-directory: scaffold
+      - run: flutter build apk --release
+        working-directory: scaffold
+      - uses: actions/upload-artifact@v4
+        with:
+          name: basa-vara-apk
+          path: scaffold/build/app/outputs/flutter-apk/app-release.apk
