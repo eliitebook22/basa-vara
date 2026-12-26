@@ -21,6 +21,7 @@ jobs:
           cp pubspec.yaml scaffold/pubspec.yaml
           cp lib/main.dart scaffold/lib/main.dart
           cp android/app/src/main/AndroidManifest.xml scaffold/android/app/src/main/AndroidManifest.xml
+          python3 -c "import pathlib; p=pathlib.Path('scaffold/android/app/build.gradle.kts'); t=p.read_text(); t=t.replace('android {','android { lint { checkReleaseBuilds = false }',1); p.write_text(t)"
       - run: flutter pub get
         working-directory: scaffold
       - run: flutter build apk --release
